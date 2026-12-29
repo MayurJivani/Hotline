@@ -1,7 +1,7 @@
 http://hotline.futile.studio {
 	import common
 	# The big screen and every phone share one socket; buffered, a reveal reaches screens at different times.
-	reverse_proxy 127.0.0.1:4541 {
+	reverse_proxy 127.0.0.1:4561 {
 		flush_interval -1
 	}
 }

@@ -16,7 +16,7 @@ Inspired by Scam Line, where players sit in separate rooms and can only talk thr
 
 ```sh
 npm install
-npm run dev        # server on :4541, Vite on :5194
+npm run dev        # server on :4561, Vite on :5194
 npm test           # engine simulation: every challenge at 4, 5, 9, 16 and 24 players
 npm run e2e        # a whole show in real browsers, screenshots in e2e/shots/
 ```

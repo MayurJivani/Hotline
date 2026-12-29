@@ -2,7 +2,7 @@
 
 ## State
 
-Complete and playable locally. 44 challenges, 9 roles, 7 modes, deals/promises/accusations, TV + phone screens, finale with all 12 awards and recap. `npm test` passes 223 engine sims (every challenge at 4/5/9/16/24 players, roles, chaos, teams). `npm run e2e` plays a 10-challenge show in real browsers (TV + 6 phones) with no page errors. Not deployed: `deploy/` has compose and Caddy files in the Abyss shape, port 4541, but no Coolify service, DNS or GitHub repo exists yet.
+Complete and live at hotline.futile.studio (Coolify service `hotline`, port 4561, image ghcr.io/mayurjivani/hotline, state in /var/lib/private/hotline). Pushes to main build the image; forge-watch redeploys. 44 challenges, 10 roles, 7 modes, deals/promises/accusations, TV + phone screens, finale with all 12 awards and recap. `npm test` passes 223 engine sims (every challenge at 4/5/9/16/24 players, roles, chaos, teams). `npm run e2e` plays a 10-challenge show in real browsers (TV + 6 phones) with no page errors.
 
 ## Next session prompt
 

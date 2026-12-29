@@ -1,4 +1,4 @@
-# Coolify on Jinx (FRC/DEPLOY.md). Host network: the app listens on 4541 behind Caddy.
+# Coolify on Jinx (FRC/DEPLOY.md). Host network: the app listens on 4561 behind Caddy.
 services:
   hotline:
     image: ghcr.io/mayurjivani/hotline:latest
@@ -9,7 +9,7 @@ services:
     command: ["node_modules/.bin/tsx", "server/index.ts"]
     environment:
       NODE_ENV: "production"
-      PORT: "4541"
+      PORT: "4561"
       HOTLINE_DATA: "/data"
     volumes:
       - /var/lib/private/hotline:/data

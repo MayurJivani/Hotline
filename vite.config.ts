@@ -6,6 +6,6 @@ export default defineConfig({
   plugins: [react(), tailwind()],
   // the server sends font-src 'self', so no font may be inlined as a data: URI
   build: { assetsInlineLimit: 0 },
-  server: { host: true, port: 5194, proxy: { '/socket.io': { target: 'http://localhost:4541', ws: true } } },
+  server: { host: true, port: 5194, proxy: { '/socket.io': { target: 'http://localhost:4561', ws: true } } },
   test: { testTimeout: 30_000, include: ['shared/**/*.test.ts', 'server/**/*.test.ts'] },
 });

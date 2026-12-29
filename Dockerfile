@@ -14,5 +14,5 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
 COPY server ./server
 COPY shared ./shared
-EXPOSE 4541
+EXPOSE 4561
 CMD ["node_modules/.bin/tsx", "server/index.ts"]
