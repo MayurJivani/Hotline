@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+/* HOTLINE: a 1970s con-artist game show. Velvet stage, marquee bulbs, comic halftone, hot pink, acid yellow, studio cyan. */
+@theme {
+  --color-velvet: #16081C;   /* the stage in the dark */
+  --color-plum: #2A1233;     /* raised surfaces */
+  --color-plum2: #3B1A47;
+  --color-curtain: #8A1236;
+  --color-pink: #FF2E7E;
+  --color-pinkdk: #B3104F;
+  --color-acid: #FFE14D;
+  --color-aciddk: #C9A500;
+  --color-cyan: #2EE6D6;
+  --color-cyandk: #109E93;
+  --color-orange: #FF8A3D;
+  --color-cream: #FFF4DC;
+  --color-ink: #140716;
+  --color-mute: #CDB8D4;
+  --color-good: #4BE58A;
+  --color-bad: #FF4E4E;
+  --font-display: "Shrikhand", "Archivo Variable", serif;
+  --font-comic: "Bangers", "Archivo Variable", sans-serif;
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+}
+
+:root { color-scheme: dark; background: var(--color-velvet); color: var(--color-cream); font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; }
+body { margin: 0; min-height: 100dvh; overscroll-behavior: none; }
+::selection { background: var(--color-acid); color: var(--color-ink); }
+:focus-visible { outline: 3px solid var(--color-acid); outline-offset: 3px; border-radius: 6px; }
+* { scrollbar-width: thin; scrollbar-color: var(--color-pink) transparent; }
+input, textarea { caret-color: var(--color-pink); }
+.tnum { font-variant-numeric: tabular-nums; }
+
+@layer components {
+  .display { font-family: var(--font-display); font-weight: 400; letter-spacing: .01em; line-height: 1.02; }
+  .comic { font-family: var(--font-comic); letter-spacing: .04em; line-height: 1; }
+  .label { font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--color-acid); }
+
+  /* The stage: a spotlight on velvet, a halftone haze, curtains at the edges. */
+  .stage {
+    background-color: var(--color-velvet);
+    background-image:
+      radial-gradient(ellipse 70% 55% at 50% 0%, rgb(255 46 126 / .28), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 50% 105%, rgb(46 230 214 / .14), transparent 70%),
+      radial-gradient(circle at 1px 1px, rgb(255 244 220 / .07) 1px, transparent 1.6px),
+      linear-gradient(90deg, rgb(138 18 54 / .55), transparent 9%, transparent 91%, rgb(138 18 54 / .55)),
+      repeating-linear-gradient(90deg, rgb(0 0 0 / .22) 0 6px, transparent 6px 22px);
+    background-size: auto, auto, 9px 9px, auto, auto;
+    background-attachment: fixed;
+  }
+  .stage-tv { background-attachment: scroll; }
+
+  /* A printed show card: cream stock, ink edge, a dot screen in the corner. */
+  .slab {
+    position: relative; color: var(--color-ink); border-radius: 18px;
+    background: radial-gradient(circle at 100% 0%, rgb(255 46 126 / .22) 0 1.4px, transparent 1.8px) 0 0 / 8px 8px, var(--color-cream);
+    border: 3px solid var(--color-ink);
+    box-shadow: 0 8px 0 -2px var(--color-ink), 0 18px 30px -12px rgb(0 0 0 / .7);
+  }
+  .slab .text-mute { color: #6E4A66; }
+  .slab-dark {
+    position: relative; border-radius: 18px; color: var(--color-cream);
+    background: linear-gradient(180deg, var(--color-plum2), var(--color-plum));
+    border: 2px solid rgb(255 244 220 / .14);
+    box-shadow: 0 14px 30px -14px rgb(0 0 0 / .8);
+  }
+  .halftone { background-image: radial-gradient(circle, rgb(20 7 22 / .25) 1.2px, transparent 1.6px); background-size: 7px 7px; }
+
+  /* Game-show buzzer buttons: a fat cap on a darker base. */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: 3.5rem; padding: .7rem 1.4rem; border-radius: 16px; cursor: pointer;
+    font-family: var(--font-comic); font-size: 1.45rem; letter-spacing: .06em; color: var(--color-ink);
+    background: var(--color-acid); border: 3px solid var(--color-ink);
+    box-shadow: 0 6px 0 var(--color-aciddk), 0 6px 0 3px var(--color-ink), 0 14px 20px -8px rgb(0 0 0 / .7);
+    transition: transform .08s, box-shadow .08s, filter .15s; user-select: none; touch-action: manipulation;
+  }
+  .btn:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 var(--color-aciddk), 0 1px 0 3px var(--color-ink), 0 4px 8px -4px rgb(0 0 0 / .7); }
+  .btn:disabled { filter: grayscale(.85) brightness(.7); cursor: not-allowed; }
+  .btn-pink { background: var(--color-pink); color: var(--color-cream); box-shadow: 0 6px 0 var(--color-pinkdk), 0 6px 0 3px var(--color-ink), 0 14px 20px -8px rgb(0 0 0 / .7); }
+  .btn-pink:active:not(:disabled) { box-shadow: 0 1px 0 var(--color-pinkdk), 0 1px 0 3px var(--color-ink); }
+  .btn-cyan { background: var(--color-cyan); box-shadow: 0 6px 0 var(--color-cyandk), 0 6px 0 3px var(--color-ink), 0 14px 20px -8px rgb(0 0 0 / .7); }
+  .btn-cyan:active:not(:disabled) { box-shadow: 0 1px 0 var(--color-cyandk), 0 1px 0 3px var(--color-ink); }
+  .btn-ghost { background: var(--color-plum2); color: var(--color-cream); box-shadow: 0 5px 0 #1C0B22, 0 5px 0 3px var(--color-ink); }
+  .btn-ghost:active:not(:disabled) { box-shadow: 0 1px 0 #1C0B22, 0 1px 0 3px var(--color-ink); }
+  .btn-sm { min-height: 2.6rem; padding: .35rem .9rem; font-size: 1.1rem; border-radius: 12px; }
+
+  /* A pickable option tile. */
+  .tile {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem;
+    min-height: 4.2rem; padding: .7rem; border-radius: 14px; text-align: center; cursor: pointer;
+    background: var(--color-plum2); color: var(--color-cream); border: 3px solid rgb(255 244 220 / .12);
+    font-weight: 700; transition: transform .1s, border-color .12s, background .12s; touch-action: manipulation;
+  }
+  .tile:active { transform: scale(.97); }
+  .tile[aria-pressed="true"], .tile[aria-checked="true"] { background: var(--color-acid); color: var(--color-ink); border-color: var(--color-ink); box-shadow: 0 0 0 3px var(--color-acid); }
+  .tile:disabled { opacity: .4; }
+
+  .field {
+    width: 100%; min-width: 0; padding: .9rem 1rem; border-radius: 14px; font-size: 1.15rem; font-weight: 700;
+    background: var(--color-cream); color: var(--color-ink); border: 3px solid var(--color-ink);
+  }
+  .field::placeholder { color: #8E7488; }
+
+  /* Marquee bulbs around a frame: they chase. */
+  .bulbs { position: relative; }
+  .bulbs::before {
+    content: ""; position: absolute; inset: -10px; border-radius: 28px; pointer-events: none;
+    padding: 6px;
+    background: radial-gradient(circle, #FFF6C2 0 3px, var(--color-acid) 3.5px 4.5px, transparent 5px) 0 0 / 22px 22px;
+    -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    filter: drop-shadow(0 0 6px rgb(255 225 77 / .8));
+    animation: chase 1.2s steps(2) infinite;
+  }
+  @keyframes chase { 50% { background-position: 11px 0; } }
+
+  /* Hold to peek: the secret is blurred until pressed. */
+  .veil { filter: blur(18px) saturate(.3); transition: filter .2s; }
+  .peek .veil { filter: none; }
+
+  .tag { display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .6rem; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+
+  .tone-good { color: var(--color-good); } .tone-bad { color: var(--color-bad); } .tone-gold { color: var(--color-acid); }
+  .tone-betray { color: var(--color-pink); } .tone-warn { color: var(--color-orange); } .tone-info { color: var(--color-cyan); }
+  .bg-tone-good { background: var(--color-good); color: var(--color-ink); } .bg-tone-bad { background: var(--color-bad); color: var(--color-ink); }
+  .bg-tone-gold { background: var(--color-acid); color: var(--color-ink); } .bg-tone-betray { background: var(--color-pink); color: var(--color-cream); }
+  .bg-tone-warn { background: var(--color-orange); color: var(--color-ink); } .bg-tone-info { background: var(--color-cyan); color: var(--color-ink); }
+
+  /* Lettering with a printed extrusion, for titles on the big screen. */
+  .extrude { text-shadow: 0 2px 0 var(--color-ink), 2px 4px 0 var(--color-ink), 3px 6px 0 var(--color-pinkdk), 4px 8px 0 var(--color-ink), 0 18px 30px rgb(0 0 0 / .6); }
+  .extrude-sm { text-shadow: 1px 2px 0 var(--color-ink), 2px 4px 0 var(--color-pinkdk), 3px 5px 0 var(--color-ink); }
+
+  .spin-slow { animation: spin 40s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .blink { animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bulbs::before, .spin-slow, .blink { animation: none; }
+}
