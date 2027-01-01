@@ -13,6 +13,14 @@ export const saveToken = (room: string, t: string) => { localStorage.setItem(`ho
 export const lastRoom = () => { const r = localStorage.getItem('hotline:last'); return r && tokenFor(r) ? r : null; };
 export const go = (path: string) => { history.pushState(null, '', path); dispatchEvent(new PopStateEvent('popstate')); };
 
+/** Futile Club player set by /auth/club/callback, if signed in; the account is optional. */
+export const clubPlayer = ((): { sub: string; name: string } | null => {
+  try { return JSON.parse(decodeURIComponent(document.cookie.match(/(?:^|; )hotline_club=([^;]*)/)?.[1] ?? '')); } catch { return null; }
+})();
+const clubFlag = new URLSearchParams(location.search).get('club');
+if (clubFlag) history.replaceState(null, '', location.pathname);
+export const clubError = clubFlag === 'failed' ? 'Futile Club sign-in failed. You can still play without it.' : null;
+
 export function usePath() {
   const [p, set] = useState(location.pathname);
   useEffect(() => { const f = () => set(location.pathname); addEventListener('popstate', f); f(); return () => removeEventListener('popstate', f); }, []);

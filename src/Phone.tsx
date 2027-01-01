@@ -3,9 +3,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { LENGTHS, LIMITS, MODES, ROLES, type DealView, type Mode, type Pid, type RoleId, type Settings, type View } from '../shared/types';
 import { Burst, Icon, Logo, Portrait } from './art';
-import { act, go, useRoom } from './net';
+import { act, clubError, clubPlayer, go, useRoom } from './net';
 import { buzz, isMuted, setMuted, sfx } from './sound';
-import { BoardView, Countdown, Face, JoinQR, Leaderboard, Money, Reveal, money, signed, usePlayers, useShownCash } from './ui';
+import { BoardView, ClubLink, Countdown, Face, JoinQR, Leaderboard, Money, Reveal, money, signed, usePlayers, useShownCash } from './ui';
 import { Decide } from './inputs';
 
 export function Phone({ room }: { room: string }) {
@@ -17,7 +17,7 @@ export function Phone({ room }: { room: string }) {
 }
 
 function JoinForm({ room, join, error }: { room: string; join: (n: string) => Promise<{ error?: string }>; error: string | null }) {
-  const [name, setName] = useState(''), [busy, setBusy] = useState(false), [err, setErr] = useState(error);
+  const [name, setName] = useState(clubPlayer?.name.slice(0, LIMITS.name) ?? ''), [busy, setBusy] = useState(false), [err, setErr] = useState(error ?? clubError);
   return (
     <main className="stage min-h-dvh flex flex-col items-center px-5 py-10 gap-6">
       <Logo className="text-6xl" />
@@ -27,6 +27,7 @@ function JoinForm({ room, join, error }: { room: string; join: (n: string) => Pr
         {err && <p role="alert" className="font-bold text-pinkdk text-center">{err}</p>}
         <button className="btn btn-pink w-full" disabled={busy || !name.trim()}>Join the show</button>
         <button type="button" className="font-extrabold" onClick={() => go('/')}>Different room</button>
+        <ClubLink />
       </form>
     </main>
   );

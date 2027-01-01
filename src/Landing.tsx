@@ -1,17 +1,18 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { Burst, Logo, Portrait, Icon } from './art';
-import { call, go, lastRoom, saveToken } from './net';
+import { call, clubError, clubPlayer, go, lastRoom, saveToken } from './net';
+import { ClubLink } from './ui';
 import { LIMITS } from '../shared/types';
 
 type Mode = 'home' | 'host' | 'join' | 'tv';
 
 export function Landing() {
   const [mode, setMode] = useState<Mode>('home');
-  const [name, setName] = useState('');
+  const [name, setName] = useState(clubPlayer?.name.slice(0, LIMITS.name) ?? '');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(clubError);
   const last = lastRoom();
 
   const host = async () => {
@@ -43,6 +44,7 @@ export function Landing() {
           <button type="button" className="btn w-full" onClick={() => setMode('join')}>Join with a code</button>
           {last && <button type="button" className="btn btn-cyan w-full" onClick={() => go(`/${last}`)}>Back to game {last}</button>}
           <button type="button" className="font-extrabold underline underline-offset-4 decoration-2 decoration-pink" onClick={() => setMode('tv')}><Icon id="eye" className="w-5 h-5 inline mr-1 -mt-1" />Use this screen as the big screen</button>
+          <ClubLink />
         </>}
 
         {(mode === 'host' || mode === 'join') && (

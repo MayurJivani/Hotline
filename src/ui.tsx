@@ -5,8 +5,13 @@ import qrcode from 'qrcode-generator';
 import type { Beat, Board, PlayerView, Pid, Tone, View } from '../shared/types';
 import { T } from '../shared/types';
 import { Icon, InkView, Portrait, Burst } from './art';
-import { serverNow } from './net';
+import { clubPlayer, serverNow } from './net';
 import { sfx } from './sound';
+
+/** Futile Club sign-in link; names the Club player once signed in. */
+export const ClubLink = () => clubPlayer?.name
+  ? <p className="text-center font-bold text-mute">Signed in as {clubPlayer.name} · Futile Club</p>
+  : <a className="text-center font-extrabold underline underline-offset-4 decoration-2 decoration-pink" href={`/auth/club/start?return=${encodeURIComponent(location.pathname)}`}>Sign in with Futile Club</a>;
 
 export type Size = 'tv' | 'phone';
 export const money = (n: number) => (n < 0 ? `-$${-n}` : `$${n}`);
