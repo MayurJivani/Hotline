@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import type { View } from '../shared/types';
 
 export const socket = io({ autoConnect: true });
-export type Reply = { ok?: true; error?: string; room?: string; token?: string };
+export type Reply = { ok?: true; error?: string; room?: string; token?: string; pending?: true };
 export const call = (ev: string, p: object) => new Promise<Reply>(r => socket.emit(ev, p, r));
 export const act = (type: string, p: object = {}) => call('act', { type, ...p });
 
@@ -14,7 +14,7 @@ export const lastRoom = () => { const r = localStorage.getItem('hotline:last'); 
 export const go = (path: string) => { history.pushState(null, '', path); dispatchEvent(new PopStateEvent('popstate')); };
 
 /** Futile Club player set by /auth/club/callback, if signed in; the account is optional. */
-export const clubPlayer = ((): { sub: string; name: string } | null => {
+export const clubPlayer = ((): { name: string } | null => {
   try { return JSON.parse(decodeURIComponent(document.cookie.match(/(?:^|; )hotline_club=([^;]*)/)?.[1] ?? '')); } catch { return null; }
 })();
 const clubFlag = new URLSearchParams(location.search).get('club');
@@ -55,8 +55,16 @@ export function useRoom(room: string, mode: 'tv' | 'seat') {
     return () => { socket.off('state', onState); socket.off('connect', attach); socket.off('disconnect', down); };
   }, [room, mode, token]);
 
-  const join = async (name: string) => {
-    const r = await call('join', { room, name });
+  const join = async (name: string, waiting: () => void) => {
+    let r = await call('join', { room, name });
+    if (r.pending) {
+      waiting();
+      r = await new Promise<Reply>(res => {
+        const done = (x: Reply) => { socket.off('seat', done); socket.off('disconnect', lost); res(x); };
+        const lost = () => done({ error: 'Lost the line. Try again.' });
+        socket.on('seat', done); socket.on('disconnect', lost);
+      });
+    }
     if (r.token) { saveToken(r.room!, r.token); setToken(r.token); setError(null); }
     return r;
   };

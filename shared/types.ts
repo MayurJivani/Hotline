@@ -155,6 +155,8 @@ export interface View {
   players: PlayerView[];
   tally: Record<Pid, { name: string; total: number; wins: number }>;
   match: number;
+  /** Host only: new devices asking for a dropped seat by name. */
+  asks?: { id: Pid; name: string }[];
   catalog: { id: string; name: string; min: number; max: number; icon: IconId; kind: string }[];
   game: null | {
     round: number;

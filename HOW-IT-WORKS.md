@@ -9,7 +9,11 @@ Scam Line locks every player in a separate virtual room with an old phone, and a
 
 ## Shape
 
-Relay shape, copied from Abyss: one Node process (`server/index.ts`) with Express for the built site and Socket.IO for play. Rooms live in memory and are written to `data/rooms.json` (debounced, atomic rename) so a restart keeps games. Phones keep only a random seat token in `localStorage`; reconnecting with it restores the seat. A closed tab only marks the seat disconnected; it stays for the whole game (and in the lobby) until the player leaves on purpose or the host kicks them. On a new device, joining with the same name, or the same Futile Club account, takes back a disconnected seat; a connected seat is never handed over.
+Relay shape, copied from Abyss: one Node process (`server/index.ts`) with Express for the built site and Socket.IO for play. Rooms live in memory and are written to `data/rooms.json` (debounced, atomic rename) so a restart keeps games. Phones keep only a random seat token in `localStorage`; reconnecting with it restores the seat. A closed tab only marks the seat disconnected; it stays for the whole game (and in the lobby) until the player leaves on purpose or the host kicks them. A connected seat is never handed over.
+
+On a new device, the same Futile Club account takes back a disconnected seat at once, but only when the server itself verified the account: after `club.finish()` the callback sets an httpOnly cookie holding the Club sub with an HMAC (`CLUB_COOKIE_SECRET`, or a random secret per boot, so signed cookies die on restart when it is unset). The page-readable `hotline_club` cookie only prefills the name and is never trusted. The same name alone proves nothing, since anyone at the table knows it: the join becomes a request, and the current host gets "<name> wants their seat back" with Allow and Deny. Allow gives the new device a fresh seat token (the old one stops working) and the full private state; Deny, two minutes without an answer, or the seat connecting again tells the requester no. A seat has at most one request, the requester sees nothing before approval, and a name claim is refused when no other connected player could approve it.
+
+Before: any device that knew the room code and a dropped player's name got that seat and their secrets.
 
 ```mermaid
 flowchart LR

@@ -16,12 +16,12 @@ export function Phone({ room }: { room: string }) {
   return <Controller view={view} online={online} />;
 }
 
-function JoinForm({ room, join, error }: { room: string; join: (n: string) => Promise<{ error?: string }>; error: string | null }) {
+function JoinForm({ room, join, error }: { room: string; join: (n: string, waiting: () => void) => Promise<{ error?: string }>; error: string | null }) {
   const [name, setName] = useState(clubPlayer?.name.slice(0, LIMITS.name) ?? ''), [busy, setBusy] = useState(false), [err, setErr] = useState(error ?? clubError);
   return (
     <main className="stage min-h-dvh flex flex-col items-center px-5 py-10 gap-6">
       <Logo className="text-6xl" />
-      <form className="slab p-5 w-full max-w-sm flex flex-col gap-3" onSubmit={async e => { e.preventDefault(); setBusy(true); const r = await join(name); setBusy(false); if (r.error) setErr(r.error); }}>
+      <form className="slab p-5 w-full max-w-sm flex flex-col gap-3" onSubmit={async e => { e.preventDefault(); setBusy(true); const r = await join(name, () => setErr('Asked the host to give you your seat back. Hang on...')); setBusy(false); if (r.error) setErr(r.error); }}>
         <h1 className="display text-3xl text-center">Room <span className="comic tracking-widest text-pink">{room}</span></h1>
         <label className="flex flex-col gap-1 font-extrabold">Your name<input className="field" value={name} onChange={e => setName(e.target.value)} maxLength={LIMITS.name} autoFocus required autoComplete="nickname" /></label>
         {err && <p role="alert" className="font-bold text-pinkdk text-center">{err}</p>}
@@ -77,6 +77,19 @@ function Controller({ view, online }: { view: View; online: boolean }) {
       </header>
       {!online && <div className="bg-bad text-ink text-center font-extrabold py-1" role="status">Reconnecting...</div>}
       {g?.paused && <div className="bg-acid text-ink text-center font-extrabold py-1" role="status">Paused by the host</div>}
+      {isHost && !!view.asks?.length && (
+        <div className="fixed top-16 inset-x-4 z-40 mx-auto max-w-sm flex flex-col gap-2">
+          {view.asks.map(a => (
+            <div key={a.id} role="alertdialog" aria-label={`${a.name} wants their seat back`} className="rounded-2xl bg-cream text-ink border-[3px] border-ink px-4 py-3 font-extrabold shadow-xl flex flex-col gap-2">
+              <p className="text-center">{a.name} wants their seat back</p>
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" className="btn btn-sm btn-cyan" onClick={() => run('admit', { target: a.id, allow: true })}>Allow</button>
+                <button type="button" className="btn btn-sm btn-ghost" onClick={() => run('admit', { target: a.id, allow: false })}>Deny</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className={`flex-1 w-full max-w-md mx-auto px-4 pt-4 ${social ? 'pb-28' : 'pb-8'}`}>
         <AnimatePresence mode="wait">

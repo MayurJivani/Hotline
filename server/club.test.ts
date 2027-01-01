@@ -3,7 +3,7 @@ import express from 'express';
 import type { Server } from 'node:http';
 import { generateKeyPairSync, sign, randomUUID } from 'node:crypto';
 import { createClubSso, STATE_COOKIE } from './club-sso.js';
-import { clubRoutes, CLUB_COOKIE } from './club';
+import { clubRoutes, clubSub, CLUB_COOKIE, CLUB_ID_COOKIE } from './club';
 
 const { publicKey, privateKey } = generateKeyPairSync('ed25519');
 const CLUB = 'https://club.test';
@@ -42,10 +42,18 @@ describe('club sign-in', () => {
     const ok = await get(`/auth/club/callback?state=${state}&token=${token(state)}`, `${STATE_COOKIE}=${state}; ${kept}`);
     expect(ok.headers.get('location')).toBe('/WXYZ?club=ok');
     const mine = ok.headers.getSetCookie().find(c => c.startsWith(CLUB_COOKIE + '='))!;
-    expect(JSON.parse(decodeURIComponent(mine.split(';')[0].slice(CLUB_COOKIE.length + 1)))).toEqual({ sub: 'u-1', name: 'Vera' });
+    expect(JSON.parse(decodeURIComponent(mine.split(';')[0].slice(CLUB_COOKIE.length + 1)))).toEqual({ name: 'Vera' });
+    const id = ok.headers.getSetCookie().find(c => c.startsWith(CLUB_ID_COOKIE + '='))!;
+    expect(id).toMatch(/HttpOnly/);
+    const pair = id.split(';')[0];
+    expect(clubSub(pair)).toBe('u-1');
+    // a page-readable or tampered cookie proves nothing
+    expect(clubSub(`${CLUB_COOKIE}=${encodeURIComponent(JSON.stringify({ sub: 'u-1', name: 'Vera' }))}`)).toBeUndefined();
+    expect(clubSub(`${CLUB_ID_COOKIE}=${Buffer.from('u-2').toString('base64url')}.${pair.split('.')[1]}`)).toBeUndefined();
+    expect(clubSub(`${CLUB_ID_COOKIE}=${Buffer.from('u-1').toString('base64url')}`)).toBeUndefined();
 
     const bad = await get(`/auth/club/callback?state=${state}&token=${token(state)}`, `${STATE_COOKIE}=${'x'.repeat(32)}; club_return=%2F%2Fevil.test`);
     expect(bad.headers.get('location')).toBe('/?club=failed');
-    expect(bad.headers.getSetCookie().some(c => c.startsWith(CLUB_COOKIE + '='))).toBe(false);
+    expect(bad.headers.getSetCookie().some(c => c.startsWith('hotline_club'))).toBe(false);
   });
 });
