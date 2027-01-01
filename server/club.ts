@@ -12,6 +12,11 @@ const readCookie = (header: string | undefined, name: string) => {
   return v === undefined ? undefined : decodeURIComponent(v);
 };
 
+/** The Club account this browser signed in with, read from the socket handshake cookie. */
+export const clubSub = (cookie: string | undefined) => {
+  try { return String(JSON.parse(readCookie(cookie, CLUB_COOKIE) ?? '').sub ?? '') || undefined; } catch { return undefined; }
+};
+
 /** GET /auth/club/start and /auth/club/callback (Club SSO.md, room-only game). */
 export function clubRoutes(club: ReturnType<typeof createClubSso>) {
   const r = Router();

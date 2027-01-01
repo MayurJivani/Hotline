@@ -6,14 +6,13 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, extname } from 'node:path';
 import { Server, type Socket } from 'socket.io';
 import * as E from '../shared/engine';
-import { clubRoutes } from './club';
+import { clubRoutes, clubSub } from './club';
 import { createClubSso } from './club-sso.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = process.env.HOTLINE_DATA ?? join(root, 'data');
 const FILE = join(DATA, 'rooms.json');
 const PORT = Number(process.env.PORT ?? 4561);
-const LOBBY_GRACE_MS = Number(process.env.LOBBY_GRACE_MS ?? 30_000);
 const HOST_GRACE_MS = Number(process.env.HOST_GRACE_MS ?? 30_000);
 const ROOM_TTL_MS = 12 * 3600_000;
 // Secrets come from a CSPRNG so nobody can predict a deal from earlier ones.
@@ -168,7 +167,7 @@ io.on('connection', socket => {
     if (ip) creates.add(ip);
     const room: Stored = { ...E.createRoom(newCode()), touched: Date.now() };
     const pid = randomUUID(), token = randomUUID();
-    E.join(room, pid, token, name, rng);
+    E.join(room, pid, token, name, rng, clubSub(socket.handshake.headers.cookie));
     rooms.set(room.code, room);
     enter(room, pid);
     return { room: room.code, token };
@@ -176,8 +175,14 @@ io.on('connection', socket => {
 
   socket.on('join', handle(async ({ room: code, name }) => {
     const room = await find(code, 'No game on that code.');
+    const club = clubSub(socket.handshake.headers.cookie), old = E.vacant(room, name, club);
+    if (old) {
+      E.reconnect(room, old.token); enter(room, old.id);
+      if (!room.players.find(q => q.id === room.host)?.connected) watchHost(room);
+      return { room: room.code, token: old.token };
+    }
     const pid = randomUUID(), token = randomUUID();
-    E.join(room, pid, token, name, rng);
+    E.join(room, pid, token, name, rng, club);
     enter(room, pid);
     return { room: room.code, token };
   }));
@@ -239,7 +244,6 @@ io.on('connection', socket => {
     E.disconnect(room, pid);
     broadcast(room);
     if (room.host === pid) watchHost(room);
-    if (!room.game) setTimeout(() => { if (room.players.find(p => p.id === pid && !p.connected)) { E.drop(room, pid); broadcast(room); sink(room); } }, LOBBY_GRACE_MS);
   });
 });
 

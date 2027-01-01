@@ -10,7 +10,7 @@ export type Rng = () => number;
 export class RuleError extends Error {}
 const fail = (m: string): never => { throw new RuleError(m); };
 
-export interface Player { id: Pid; token: string; name: string; avatar: number; color: string; connected: boolean }
+export interface Player { id: Pid; token: string; name: string; avatar: number; color: string; connected: boolean; club?: string }
 export interface Item extends Card { id: string; worth: number }
 export interface Ch {
   id: string; players: Pid[]; stage: number;
@@ -171,13 +171,13 @@ export function defaultSettings(): Settings {
 export function createRoom(code: string): Room {
   return { code, host: null, players: [], settings: defaultSettings(), game: null, seq: 0, tally: {}, match: 0 };
 }
-export function join(room: Room, id: Pid, token: string, rawName: unknown, rng: Rng) {
+export function join(room: Room, id: Pid, token: string, rawName: unknown, rng: Rng, club?: string) {
   const name = cleanText(rawName, LIMITS.name) || fail('Pick a name first.');
   if (room.players.length >= LIMITS.max) fail('This line is full: 24 players at most.');
   if (room.players.some(p => p.name.toLowerCase() === name.toLowerCase())) fail('Someone here already has that name.');
   const taken = new Set(room.players.map(p => p.avatar));
   const free = Array.from({ length: AVATARS }, (_, i) => i).filter(i => !taken.has(i));
-  const p: Player = { id, token, name, avatar: free[Math.floor(rng() * free.length)] ?? 0, color: COLORS[room.players.length % COLORS.length], connected: true };
+  const p: Player = { id, token, name, avatar: free[Math.floor(rng() * free.length)] ?? 0, color: COLORS[room.players.length % COLORS.length], connected: true, ...(club && { club }) };
   room.players.push(p);
   room.host ??= id;
   const g = room.game;
@@ -192,6 +192,11 @@ export function reconnect(room: Room, token: string) {
   const p = room.players.find(x => x.token === token) ?? fail('Your seat is gone. Join again.');
   p.connected = true;
   return p;
+}
+/** The seat a player left behind, found by Club account or name from a new device; a connected seat is never handed over. */
+export function vacant(room: Room, rawName: unknown, club?: string) {
+  const name = cleanText(rawName, LIMITS.name).toLowerCase(), gone = room.players.filter(p => !p.connected);
+  return (club && gone.find(p => p.club === club)) || gone.find(p => p.name.toLowerCase() === name);
 }
 export const disconnect = (room: Room, pid: Pid) => { const p = room.players.find(x => x.id === pid); if (p) p.connected = false; };
 export function rehost(room: Room) {

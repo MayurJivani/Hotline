@@ -9,7 +9,7 @@ Scam Line locks every player in a separate virtual room with an old phone, and a
 
 ## Shape
 
-Relay shape, copied from Abyss: one Node process (`server/index.ts`) with Express for the built site and Socket.IO for play. Rooms live in memory and are written to `data/rooms.json` (debounced, atomic rename) so a restart keeps games. Phones keep only a random seat token in `localStorage`; reconnecting with it restores the seat.
+Relay shape, copied from Abyss: one Node process (`server/index.ts`) with Express for the built site and Socket.IO for play. Rooms live in memory and are written to `data/rooms.json` (debounced, atomic rename) so a restart keeps games. Phones keep only a random seat token in `localStorage`; reconnecting with it restores the seat. A closed tab only marks the seat disconnected; it stays for the whole game (and in the lobby) until the player leaves on purpose or the host kicks them. On a new device, joining with the same name, or the same Futile Club account, takes back a disconnected seat; a connected seat is never handed over.
 
 ```mermaid
 flowchart LR
